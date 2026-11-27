@@ -568,28 +568,32 @@ function clauseText(){
 }
 
 function messages(){
-  var year = ordinalYear();
-  var yr = year ? year + "-year " : "";
+  /* 6-point email (Steve Dalton, The 2-Hour Job Search): connection first, short, about them,
+     ask for advice, end on one question. The proof line goes only to the person who decides. */
+  var yr = yearPhrase();
   var course = fb("course","course"), uni = fb("university","university");
   var unit = fb("unit","unit"), role = fb("role","role").toLowerCase();
   var comp = field("company");
   var lvl = levelText();
   var target = comp ? " at " + comp : "";
-  var clause = clauseText();
+  var clause = clauseText().split(". ")[0];  /* first sentence only, so the email stays short */
+  var hi = "Hi [Name], I found you through [connection: alumni list, a talk, a post]. ";
+  var ask = " Do you have 15 to 20 minutes to talk about ";
+  var bye = " Thank you, [Your name]";
   if (lane() === "research") return [
-    "Hi [Name], I'm a " + yr + course + " student at " + uni + ". For my " + unit + " unit, I " + clause + ". I'm looking for a " + lvl + " in this area. Are you taking students for next year? I can send the one-page version. Thank you, [Your name]",
-    "Hi [Name], I'm [Your name], a " + course + " student at " + uni + ". I recently " + clause + ". One-page summary: [link]. Could I ask what your lab looks for in a research assistant? Thank you for your time.",
-    "Hi [Name], I'm a " + course + " student at " + uni + ", thinking about a " + lvl + ". I recently " + clause + ". One page here: [link]. Would you be open to sharing how you chose your lab? A 15-minute call or a few lines here, whichever is easier. Thanks either way!"
+    hi + "I'm a " + yr + course + " student at " + uni + ", keen on research in [field]. For my " + unit + " unit, I " + clause + ". It looks close to your work on [one topic]." + ask + "your lab's work?" + bye,
+    hi + "I'm [Your name], a " + course + " student at " + uni + ". I'm trying to learn more about research in [field], and I'd value your view on working in [their lab]." + ask + "your path?" + bye,
+    hi + "I'm a " + course + " student at " + uni + ", working toward a " + lvl + ". I'd love to learn how you chose your lab and what your research path looked like." + ask + "it?" + bye
   ];
   if (lane() === "start") return [
-    "Hi [Name], I'm a " + yr + course + " student at " + uni + ", looking for " + aAn(role) + " " + role + " " + lvl + target + ". For my " + unit + " unit, I " + clause + ". I wrote it up on one page. Would it be useful if I sent it over? Thank you, [Your name]",
-    "Hi [Name], I'm [Your name], a " + course + " student at " + uni + " aiming for " + aAn(role) + " " + role + " " + lvl + target + ". I recently " + clause + ". One-page summary: [link]. Could I ask what your startup looks for in " + aAn(role) + " " + role + " " + lvl + "? Thank you for your time.",
-    "Hi [Name], I'm a " + course + " student at " + uni + ", looking for " + aAn(role) + " " + role + " " + lvl + " at an early-stage startup. I " + clause + ". One page here: [link]. Do you know a founder in your programme who needs help with this kind of work? I can send a two-line intro you could forward."
+    hi + "I'm a " + yr + course + " student at " + uni + ", keen on " + role + " work at early-stage startups. For my " + unit + " unit, I " + clause + ". It looks close to what [their startup] does." + ask + "how you build your team?" + bye,
+    hi + "I'm [Your name], a " + course + " student at " + uni + ". I'm trying to learn more about " + role + " work at startups like yours, and I'd value your view on [one thing about their work]." + ask + "your path?" + bye,
+    hi + "I'm a " + course + " student at " + uni + ". I'm trying to learn more about " + role + " work at early-stage startups, and I'd value your view on the startups in your programme." + ask + "it?" + bye
   ];
   return [
-    "Hi [Name], I'm a " + yr + course + " student at " + uni + ", looking for " + aAn(role) + " " + role + " " + lvl + target + ". For my " + unit + " unit, I " + clause + ". I wrote it up on one page. Would it be useful if I sent it over? Thank you, [Your name]",
-    "Hi [Name], I'm [Your name], a " + course + " student at " + uni + " aiming for " + aAn(role) + " " + role + " " + lvl + target + ". I recently " + clause + ". One-page summary: [link]. Could I ask what your team looks for in " + aAn(role) + " " + role + " " + lvl + "? Thank you for your time.",
-    "Hi [Name], I'm a " + course + " student at " + uni + ". I saw you started as " + aAn(role) + " " + role + " after graduating, which is the path I'm working toward. To get ready, I " + clause + ". One page here: [link]. Would you be open to sharing how you landed your first role? A 15-minute call or a few lines here, whichever is easier. Thanks either way!"
+    hi + "I'm a " + yr + course + " student at " + uni + ", keen on " + role + " work" + target + ". For my " + unit + " unit, I " + clause + ". It looks close to what your team works on." + ask + "your team's work?" + bye,
+    hi + "I'm [Your name], a " + course + " student at " + uni + ". I'm trying to learn more about " + role + " work" + target + ", and I'd value your view on [one thing about their team's work]." + ask + "your path?" + bye,
+    hi + "I'm a " + course + " student at " + uni + ", working toward " + aAn(role) + " " + role + " " + lvl + ". I'd love to learn how you got your first role and what your path in this field looked like." + ask + "it?" + bye
   ];
 }
 
@@ -672,7 +676,7 @@ function buildPrompt(){
     "Write, in plain English:",
     "1. A one-page summary a stranger can check in 2 minutes: the problem, what they did, the result, where to see it. Fill the result sentence with the facts.",
     "2. An interview answer in STAR order (Situation, Task, Action, Result), about " + STAR_WORDS[S.star] + " words.",
-    "3. Friendlier versions of these three messages, still in the student's voice:",
+    "3. Friendlier versions of these three messages, still in the student's voice. Keep each under 75 words, keep the connection first, keep over half of it about the reader, ask for advice and never for a job, and end on one question:",
   ].concat(messages().map(function(m){ return "- " + m; })).concat([
     "",
     "End with a short checklist of the facts still missing."
