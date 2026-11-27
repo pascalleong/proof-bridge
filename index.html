@@ -18,6 +18,7 @@
     --acc-soft:rgba(45, 212, 191, 0.10);
     --link:#5EEAD4; --ring:0 0 0 2px rgba(94,234,212,0.55);
     --glow:0 0 0 1px #5EEAD4, 0 0 24px rgba(45,212,191,0.35);
+    --danger:#EF4444; --danger-text:#F87171; --danger-soft:rgba(239,68,68,0.10);
     --r:6px;
   }
   *{box-sizing:border-box}
@@ -162,6 +163,12 @@
   .st-chip.st-ready,.st-chip.st-seen,.st-chip.st-none{
     background:var(--acc-soft);color:var(--acc);border-color:var(--acc);
   }
+  /* No proof yet = red, same severity colour as the DA Models page (--danger) */
+  .st-chip.st-none{background:var(--danger-soft);color:var(--danger-text);border-color:var(--danger)}
+  .move2.st-none .nextmove{color:var(--danger-text)}
+  .mcell.on[data-k="none"]{border-color:var(--danger);background:var(--danger-soft);box-shadow:0 0 0 1px var(--danger),0 0 24px rgba(239,68,68,0.30)}
+  .banner.is-none{border-color:var(--danger)}
+  .banner.is-none .name{color:var(--danger-text)}
   .move2{color:var(--fg);font-size:14.5px;margin:6px 0 0}
   .move2 .nextmove{color:var(--link)}
   .move2.st-proof .nextmove{color:var(--acc)}
@@ -773,7 +780,7 @@ function renderChecks(){
   var st = statusInfo();
   $$(".mcell").forEach(function(c){ c.classList.toggle("on", answered && c.dataset.k === st.key); });
   $("#statusBanner").innerHTML = answered
-    ? '<div class="banner' + (st.key === "proof" ? " is-proof" : "") + '" role="status">' +
+    ? '<div class="banner' + (st.key === "proof" ? " is-proof" : st.key === "none" ? " is-none" : "") + '" role="status">' +
         '<div class="nextmove">Where it stands</div><div class="name">' + esc(st.name) + "</div>" +
         '<p class="move"><span class="nextmove">Next move</span>' + esc(st.move) + "</p></div>"
     : '<p class="small">Answer both to see where it stands.</p>';
