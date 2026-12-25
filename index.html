@@ -338,7 +338,7 @@
       </div>
       <div class="card">
         <h2>Who to contact</h2>
-        <p class="small">Copy a message, fill in the [brackets], then send it yourself. Nothing is ever sent from this page.</p>
+        <p class="small">Copy a message, fill in the [brackets], then send it yourself. Nothing is ever sent from this page. Say how you really found them: the alumni page, a post they wrote, a talk they gave. Write only what is true. Writing to the person who decides? If your result is about their kind of work, you may add it in one sentence.</p>
         <div id="contacts"></div>
       </div>
       <div class="card">
@@ -568,32 +568,29 @@ function clauseText(){
 }
 
 function messages(){
-  /* 6-point email (Steve Dalton, The 2-Hour Job Search): connection first, short, about them,
-     ask for advice, end on one question. The proof line goes only to the person who decides. */
-  var yr = yearPhrase();
+  /* First message, model ia-ask: hello, who you are and your link, why you ask, one small question,
+     thank you. No result line: it reads like showing off unless it fits their work. */
   var course = fb("course","course"), uni = fb("university","university");
-  var unit = fb("unit","unit"), role = fb("role","role").toLowerCase();
+  var role = fb("role","role").toLowerCase();
   var comp = field("company");
-  var lvl = levelText();
   var target = comp ? " at " + comp : "";
-  var clause = clauseText().split(". ")[0];  /* first sentence only, so the email stays short */
-  var hi = "Hi [Name], I found you through [connection: alumni list, a talk, a post]. ";
-  var ask = " Do you have 15 to 20 minutes to talk about ";
-  var bye = " Thank you, [Your name]";
+  var hi = "Hi [Name], I study " + course + " at " + uni + " and found you [on our alumni page]. ";
+  function q(who){ return "May I know what " + who + " struggle with most, and how they overcome it? Thank you!"; }
+  var ahead = "May I know what you struggled with most in the first few months, and how you got better at it? Thank you so much!";
   if (lane() === "research") return [
-    hi + "I'm a " + yr + course + " student at " + uni + ", keen on research in [field]. For my " + unit + " unit, I " + clause + ". It looks close to your work on [one topic]." + ask + "your lab's work?" + bye,
-    hi + "I'm [Your name], a " + course + " student at " + uni + ". I'm trying to learn more about research in [field], and I'd value your view on working in [their lab]." + ask + "your path?" + bye,
-    hi + "I'm a " + course + " student at " + uni + ", working toward a " + lvl + ". I'd love to learn how you chose your lab and what your research path looked like." + ask + "it?" + bye
+    hi + "I'd love to do research in [field]. " + q("new students in your lab"),
+    hi + "I'd love to do research in [field] too. " + ahead,
+    hi + "I'd love to do research in [field]. " + q("new researchers")
   ];
   if (lane() === "start") return [
-    hi + "I'm a " + yr + course + " student at " + uni + ", keen on " + role + " work at early-stage startups. For my " + unit + " unit, I " + clause + ". It looks close to what [their startup] does." + ask + "how you build your team?" + bye,
-    hi + "I'm [Your name], a " + course + " student at " + uni + ". I'm trying to learn more about " + role + " work at startups like yours, and I'd value your view on [one thing about their work]." + ask + "your path?" + bye,
-    hi + "I'm a " + course + " student at " + uni + ". I'm trying to learn more about " + role + " work at early-stage startups, and I'd value your view on the startups in your programme." + ask + "it?" + bye
+    hi + "I'd love to do " + role + " work at a startup. " + q("new joiners"),
+    hi + "I'd love to do " + role + " work at a startup too. " + ahead,
+    hi + "I'd love to do " + role + " work at a startup. " + q("new joiners at startups")
   ];
   return [
-    hi + "I'm a " + yr + course + " student at " + uni + ", keen on " + role + " work" + target + ". For my " + unit + " unit, I " + clause + ". It looks close to what your team works on." + ask + "your team's work?" + bye,
-    hi + "I'm [Your name], a " + course + " student at " + uni + ". I'm trying to learn more about " + role + " work" + target + ", and I'd value your view on [one thing about their team's work]." + ask + "your path?" + bye,
-    hi + "I'm a " + course + " student at " + uni + ", working toward " + aAn(role) + " " + role + " " + lvl + ". I'd love to learn how you got your first role and what your path in this field looked like." + ask + "it?" + bye
+    hi + "I'd love to do " + role + " work" + target + ". " + q("new joiners"),
+    hi + "I'd love to do " + role + " work" + target + ". " + q("new joiners"),
+    hi + "I'd love to do " + role + " work too. " + ahead
   ];
 }
 
@@ -676,7 +673,7 @@ function buildPrompt(){
     "Write, in plain English:",
     "1. A one-page summary a stranger can check in 2 minutes: the problem, what they did, the result, where to see it. Fill the result sentence with the facts.",
     "2. An interview answer in STAR order (Situation, Task, Action, Result), about " + STAR_WORDS[S.star] + " words.",
-    "3. Friendlier versions of these three messages, still in the student's voice. Keep each under 75 words, keep the connection first, keep over half of it about the reader, ask for advice and never for a job, and end on one question:",
+    "3. Friendlier versions of these three messages, still in the student's voice. Keep each under 75 words, with one small question about their work that they can answer in a minute. Ask to learn, never for a job or a meeting. Keep how I found them true, and end with a thank you:",
   ].concat(messages().map(function(m){ return "- " + m; })).concat([
     "",
     "End with a short checklist of the facts still missing."
